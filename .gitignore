@@ -1,0 +1,17 @@
+# Build output and dependencies
+/dist
+/node_modules
+/coverage
+
+# Local environment and databases
+.env
+.env.*
+!.env.example
+.pglite/
+
+# Logs, OS and editor files
+*.log
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

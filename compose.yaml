@@ -1,0 +1,42 @@
+# Local stack: Postgres, Mailpit (catches the emails) and the API.
+# The secrets below are for local development only.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth
+      POSTGRES_DB: auth
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth -d auth"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mail:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025" # inbox at http://localhost:8025
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      mail:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://auth:auth@db:5432/auth
+      JWT_SECRET: local-development-only-secret-change-me-0123456789
+      APP_URL: http://localhost:3000
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  db-data:
